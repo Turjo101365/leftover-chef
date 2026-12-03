@@ -1,3 +1,66 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/banner-dark.svg">
+  <img alt="FridgeMama: Detect, track and cook before it spoils." src="docs/brand/banner-light.svg" width="100%">
+</picture>
+
+**A smart fridge companion (Leftover Chef).** Photograph the inside of your fridge; a YOLO vision model names what is in it, the app estimates shelf life, warns before food spoils and ranks recipes by what you already own — in Bangla and English, fully offline on a laptop.
+
+![YOLOv8n: fine-tuned](https://img.shields.io/badge/YOLOv8n-fine--tuned-1F1214) ![FastAPI: vision sidecar](https://img.shields.io/badge/FastAPI-vision%20sidecar-1F1214?logo=fastapi) ![Laravel: 10](https://img.shields.io/badge/Laravel-10-1F1214?logo=laravel) ![React: 19](https://img.shields.io/badge/React-19-1F1214?logo=react)
+
+|  |  |
+| --- | --- |
+| **Live preview** | <https://fridgemama.vercel.app> (clickable; the detector is a recording online) |
+| **Upstream** | [fairuz-anadi/leftover-chef](https://github.com/fairuz-anadi/leftover-chef) |
+| **Repository** | https://github.com/Turjo101365/leftover-chef |
+
+<p align="center">
+  <img src="docs/screens/overview.webp" width="1200" alt="FridgeMama landing page: &quot;Good food shouldn’t get forgotten&quot;">
+</p>
+
+**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
+
+## In 30 seconds
+
+- **The problem.** Food expires at the back of the fridge, and expiry-tracker apps that need manual entry are abandoned within a week.
+- **What we built.** Detect → track → warn → cook → measure waste saved, in one loop.
+- **How we use AI.** A fine-tuned 30-class YOLOv8n model (fallback: YOLO-World, then COCO); recipe ranking is plain arithmetic you can check.
+- **Where it stands.** Runs locally on CPU in about 313 ms per photo; online preview available.
+
+## How it works
+
+```mermaid
+flowchart LR
+  P["Fridge photo"] --> V["Vision sidecar<br/>YOLOv8n → YOLO-World → COCO"]
+  V --> M["Vocabulary map<br/>labels → ingredients"]
+  M --> T["Shelf life & freshness<br/>Fresh · Use soon · Use today"]
+  T --> R["Recipe ranking<br/>0.6 match + 0.4 urgency"]
+```
+
+## Limitations
+
+- Shelf life comes from a lookup table, not a sensor.
+- The online preview replays a recorded detection.
+
+## Team
+
+| Name | Role | GitHub |
+| --- | --- | --- |
+| Easteak Ahmed | Lead | — |
+| Saleh Mahmud Sami | Front-end | — |
+| Fairuz Anadi | Back-end | [@fairuz-anadi](https://github.com/fairuz-anadi) |
+| Tanmoy Chowdhury Turjo | Vision: fine-tuned YOLO integration | [@Turjo101365](https://github.com/Turjo101365) |
+
+## Licence
+
+No licence file has been added yet; all rights reserved by the authors until one is.
+
+## Full technical documentation
+
+The complete original write-up — architecture, API reference, configuration and design notes — is kept below unchanged.
+
+<details>
+<summary><b>Open the full documentation</b></summary>
+
 # FridgeMama
 
 ### A smart fridge companion — detect, track, and cook before it spoils
@@ -355,3 +418,9 @@ decisions behind them, and what is real versus simulated.
 **[docs/EXHIBITION.md](docs/EXHIBITION.md)** — the exhibition pack: feature
 checklist against the proposal, the 90-second script, the 500-word report, the
 SDG and CEP mapping, and what is left to do before Tuesday.
+
+</details>
+
+---
+
+<p align="center"><sub>Part of <a href="https://github.com/Turjo101365">Tanmoy Chowdhury Turjo</a>’s portfolio · <a href="https://turjo-portfolio.onrender.com">turjo-portfolio.onrender.com</a></sub></p>
