@@ -133,6 +133,17 @@ missing?"**, and manual correction of anything the model gets wrong.
 
 ---
 
+## Screenshots
+
+Every page, one picture each. Captured from the live site.
+
+<table>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/landing.webp" alt="Landing"><br><sub><b>Landing</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/how.webp" alt="How it works"><br><sub><b>How it works</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/why.webp" alt="Why FridgeMama"><br><sub><b>Why FridgeMama</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/app.webp" alt="Interactive app"><br><sub><b>Interactive app</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/my-fridge.webp" alt="My fridge"><br><sub><b>My fridge</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/recipes.webp" alt="Recipe ideas"><br><sub><b>Recipe ideas</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/impact.webp" alt="Impact"><br><sub><b>Impact</b></sub></td></tr>
+</table>
+
 ## Quick start
 
 Requires **PHP 8.2+**, **Composer**, **Node 20+** and **Python 3.10+** on PATH.
