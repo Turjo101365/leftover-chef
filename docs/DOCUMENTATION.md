@@ -19,15 +19,6 @@ in it, it is not here.
 
 ---
 
-## Team
-
-| ID          | Name              | Role      |
-|-------------|-------------------|-----------|
-| 20230104123 | Easteak Ahmed     | Lead      |
-| 20220204061 | Saleh Mahmud Sami | Front-end |
-| 20230104121 | Fairuz Anadi      | Back-end  |
-
----
 
 ## The problem
 
