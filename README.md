@@ -17,7 +17,7 @@
   <img src="docs/screens/overview.webp" width="1200" alt="FridgeMama landing page: &quot;Good food shouldn’t get forgotten&quot;">
 </p>
 
-**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [What's inside](#whats-inside) · [Screenshots](#screenshots) · [Tech stack](#tech-stack) · [Quick start](#quick-start) · [Project structure](#project-structure) · [Limitations](#limitations) · [Team](#team) · [Full documentation](docs/DOCUMENTATION.md)
+**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [What's inside](#whats-inside) · [Screenshots](#screenshots) · [Tech stack](#tech-stack) · [Quick start](#quick-start) · [Project structure](#project-structure) · [Limitations](#limitations) · [Full documentation](docs/DOCUMENTATION.md)
 
 ## In 30 seconds
 
@@ -91,14 +91,6 @@ docs/                screenshots and brand
 - Shelf life comes from a lookup table, not a sensor.
 - The online preview replays a recorded detection.
 
-## Team
-
-| Name | Role | GitHub |
-| --- | --- | --- |
-| Easteak Ahmed | Lead | — |
-| Saleh Mahmud Sami | Front-end | — |
-| Fairuz Anadi | Back-end | [@fairuz-anadi](https://github.com/fairuz-anadi) |
-| Tanmoy Chowdhury Turjo | Vision: fine-tuned YOLO integration | [@Turjo101365](https://github.com/Turjo101365) |
 
 ## Licence
 
