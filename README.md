@@ -60,9 +60,9 @@ Every page, one picture each. Captured from the live site.
 | Layer | Technology |
 | --- | --- |
 | Frontend | React 19, Tailwind CSS 4, Vite, PWA (manifest + service worker), Capacitor Android shell |
-| Backend | Laravel 10 API (PHP 8.2), SQLite |
+| Backend | Laravel 10 API (PHP 8.2), SQLite by default; optional PostgreSQL 16 + Adminer via Docker Compose |
 | Vision | FastAPI sidecar with Ultralytics YOLO: fine-tuned YOLOv8n checkpoint, falling back to YOLO-World and COCO |
-| Hosting | Vercel (online preview with a recorded detection); Docker Compose for local |
+| Hosting | Vercel (online preview with a recorded detection) |
 
 ## Quick start
 
