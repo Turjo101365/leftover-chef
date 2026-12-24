@@ -336,7 +336,9 @@ export default function App({ onHome = null, onChangeKitchen = null }) {
           </span>
           <span>
             <b>This kitchen</b>
-            <small>Day {state.session.day_offset + 1} · offline</small>
+            <small>
+              Day {state.session.day_offset + 1} · {IS_PREVIEW ? "online preview" : "offline"}
+            </small>
           </span>
         </div>
 
@@ -367,8 +369,8 @@ export default function App({ onHome = null, onChangeKitchen = null }) {
           <div className="offline-card">
             <span className="live-dot" />
             <div>
-              <b>Running locally</b>
-              <small>No internet required</small>
+              <b>{IS_PREVIEW ? "Online preview" : "Running locally"}</b>
+              <small>{IS_PREVIEW ? "The full app runs offline" : "No internet required"}</small>
             </div>
             <CircleHelp size={15} />
           </div>

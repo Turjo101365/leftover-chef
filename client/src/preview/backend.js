@@ -2,6 +2,7 @@ import fixture from "./fixture.json";
 import capturedScan from "./scan-1-kitchen-counter.json";
 import { addDays, iso, daysBetween } from "./dates";
 import { HORIZON_DAYS, isRescue, tierFor, urgencyFor, labelFor } from "./freshness";
+import { dishPicture } from "./artwork";
 import { byId, lookup, normaliseBangla } from "./catalogue";
 
 /**
@@ -262,7 +263,7 @@ function compose(limit = 2) {
       difficulty: template.difficulty,
       total_minutes: template.prep + template.cook,
       servings: template.servings,
-      image_path: null,
+      image_path: dishPicture(title),
       generated: true,
       required: ingredients.map((i) => i.id),
       ingredients,
@@ -463,6 +464,15 @@ function fridgeState() {
     suggestions: suggestions(),
     missing_links: missingLinks(),
   };
+}
+
+/**
+ * The written lines ("4 cloves garlic, thinly sliced") that belong to the
+ * ingredient rows, in the same order. Salt and water have no row: the server
+ * takes them as always there.
+ */
+function ingredientLines(recipe) {
+  return recipe.written.filter((line) => !/\b(salt|water)$/.test(line));
 }
 
 function findRecipe(id) {
@@ -668,6 +678,7 @@ export async function previewRequest(path, { method = "GET", body } = {}) {
 
     const owned = new Set(state.items.map((i) => i.ingredient_id));
     const statusByIngredient = new Map(statuses().map((s) => [s.ingredient_id, s]));
+    const lines = ingredientLines(recipe);
 
     return {
       data: {
@@ -681,8 +692,9 @@ export async function previewRequest(path, { method = "GET", body } = {}) {
         servings: recipe.servings,
         image_path: recipe.image_path,
         generated: !!recipe.generated,
-        ingredients: recipe.ingredients.map((i) => ({
+        ingredients: recipe.ingredients.map((i, index) => ({
           ...i,
+          raw_text: lines[index] ?? i.name,
           in_fridge: owned.has(i.id),
           freshness: statusByIngredient.get(i.id) ?? null,
         })),
