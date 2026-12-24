@@ -80,6 +80,8 @@ function addItem(ingredient, daysLeft, source, estimated) {
   const existing = state.items.find((i) => i.ingredient_id === ingredient.id);
   if (existing) {
     existing.expires_on = expires;
+    existing.expiry_estimated = estimated;
+    existing.source = source;
     return existing;
   }
 
@@ -420,7 +422,7 @@ function leaderboard() {
     is_you: true,
   }]
     .sort((a, b) => b.rescued - a.rescued)
-    .map((row, index) => ({ ...row, rank: index + 1 }));
+    .map((row, index) => ({ ...row, position: index + 1 }));
 }
 
 // ── the payload every screen reads ───────────────────────────────────────
@@ -469,6 +471,44 @@ function findRecipe(id) {
     state.composed.find((r) => r.id === Number(id)) ||
     null
   );
+}
+
+/** What cooking this could take out of the fridge. Cupboard items are listed, but not ticked. */
+function consumptionPlan(recipe) {
+  const statusByIngredient = new Map(statuses().map((s) => [s.ingredient_id, s]));
+
+  return recipe.required
+    .map((id) => state.items.find((i) => i.ingredient_id === id))
+    .filter(Boolean)
+    .map((item) => {
+      const ingredient = byId.get(item.ingredient_id);
+      const cupboard = ingredient.shelf_life_days === null;
+
+      return {
+        pantry_item_id: item.id,
+        ingredient_id: item.ingredient_id,
+        name: ingredient.name,
+        name_bn: ingredient.name_bn,
+        is_cupboard: cupboard,
+        consume_by_default: !cupboard,
+        freshness: statusByIngredient.get(item.ingredient_id) ?? null,
+      };
+    })
+    .sort((a, b) => a.is_cupboard - b.is_cupboard || a.name.localeCompare(b.name));
+}
+
+function cookedMessage(count, rescued) {
+  const headline =
+    count === 1
+      ? "1 ingredient taken out of your fridge."
+      : `${count} ingredients taken out of your fridge.`;
+  const names = rescued.map((row) => row.name);
+
+  if (names.length === 0) return headline;
+  if (names.length === 1) return `${headline} You used up ${names[0]} before it went off.`;
+
+  const last = names.pop();
+  return `${headline} You used up ${names.join(", ")} and ${last} before they went off.`;
 }
 
 // ── the routes ───────────────────────────────────────────────────────────
@@ -594,17 +634,18 @@ export async function previewRequest(path, { method = "GET", body } = {}) {
       const ingredient = lookup(row.name);
       if (!ingredient) continue;
 
-      const known = state.items.some((i) => i.ingredient_id === ingredient.id);
-      const item = addItem(
-        ingredient,
-        ingredient.shelf_life_days,
-        "scan",
-        ingredient.shelf_life_days !== null
-      );
-      item.confidence = row.confidence ?? null;
+      // Only ever fills a blank: something already on the shelf keeps the date
+      // it has, even if this scan sees it again.
+      let item = state.items.find((i) => i.ingredient_id === ingredient.id);
+      if (!item) {
+        const days = ingredient.shelf_life_days;
+        item = addItem(ingredient, days, "scan", days !== null);
+        added++;
+        if (days !== null) dated++;
+      }
 
-      if (!known) added++;
-      if (ingredient.shelf_life_days !== null) dated++;
+      item.source = "scan";
+      item.confidence = row.confidence ?? null;
     }
 
     return {
@@ -642,7 +683,7 @@ export async function previewRequest(path, { method = "GET", body } = {}) {
         generated: !!recipe.generated,
         ingredients: recipe.ingredients.map((i) => ({
           ...i,
-          have: owned.has(i.id),
+          in_fridge: owned.has(i.id),
           freshness: statusByIngredient.get(i.id) ?? null,
         })),
         steps: recipe.steps.map((text, index) => ({
@@ -652,17 +693,7 @@ export async function previewRequest(path, { method = "GET", body } = {}) {
           timer_seconds: null,
           speech: text,
         })),
-        consumes: recipe.required
-          .filter((id) => owned.has(id))
-          .map((id) => {
-            const item = state.items.find((i) => i.ingredient_id === id);
-            return {
-              pantry_item_id: item?.id,
-              ingredient_id: id,
-              name: byId.get(id)?.name,
-              freshness: statusByIngredient.get(id) ?? null,
-            };
-          }),
+        consumes: consumptionPlan(recipe),
       },
     };
   }
@@ -677,54 +708,68 @@ export async function previewRequest(path, { method = "GET", body } = {}) {
       throw error;
     }
 
-    const statusByIngredient = new Map(statuses().map((s) => [s.ingredient_id, s]));
-    const removed = [];
+    const plan = consumptionPlan(recipe);
+    const chosen = new Set(
+      body?.pantry_item_ids ??
+        plan.filter((row) => row.consume_by_default).map((row) => row.pantry_item_id)
+    );
+    const used = plan.filter((row) => chosen.has(row.pantry_item_id));
 
-    for (const id of recipe.required) {
-      const index = state.items.findIndex((i) => i.ingredient_id === id);
-      if (index < 0) continue;
+    if (used.length === 0) {
+      return {
+        ...fridgeState(),
+        removed: [],
+        rescued: [],
+        message: "Nice one. Nothing to take out of your fridge.",
+      };
+    }
 
-      const ingredient = byId.get(id);
-      // The cupboard stays. Salt, rice and oil are not used up by cooking once.
-      if (ingredient.shelf_life_days === null) continue;
-
-      const status = statusByIngredient.get(id);
-      const [item] = state.items.splice(index, 1);
-      removed.push({
-        name: ingredient.name,
+    const removed = used.map((row) => {
+      const item = state.items.find((i) => i.id === row.pantry_item_id);
+      return {
+        name: row.name,
         expires_on: item.expires_on,
         expiry_estimated: item.expiry_estimated,
         source: item.source,
-      });
+        confidence: item.confidence ?? null,
+      };
+    });
+    const rescued = used
+      .map((row) => row.freshness)
+      .filter((status) => status && status.urgency > 0)
+      .sort((a, b) => b.urgency - a.urgency);
 
-      if (status && status.urgency > 0) {
-        state.waste.push({
-          kind: "rescued",
-          name: ingredient.name,
-          days_left: status.days_left,
-        });
-      }
+    state.items = state.items.filter((i) => !used.some((row) => row.pantry_item_id === i.id));
+    for (const row of rescued) {
+      state.waste.push({ kind: "rescued", name: row.name, days_left: row.days_left });
+    }
+
+    return { ...fridgeState(), removed, rescued, message: cookedMessage(removed.length, rescued) };
+  }
+
+  if (route === "/fridge/restore" && method === "POST") {
+    let restored = 0;
+
+    for (const row of body?.items ?? []) {
+      const ingredient = lookup(row.name);
+      if (!ingredient) continue;
+
+      const item = addItem(ingredient, null, row.source || "manual", !!row.expiry_estimated);
+      item.expires_on = row.expires_on ?? null;
+      item.confidence = row.confidence ?? null;
+      restored++;
+
+      // Undo takes back the rescue this item earned, and nothing else.
+      const event = state.waste.findLastIndex(
+        (w) => w.kind === "rescued" && w.name === ingredient.name
+      );
+      if (event >= 0) state.waste.splice(event, 1);
     }
 
     return {
       ...fridgeState(),
-      removed,
-      message: `${removed.length} ingredients taken out of your fridge.`,
+      message: restored === 1 ? "1 ingredient put back." : `${restored} ingredients put back.`,
     };
-  }
-
-  if (route === "/fridge/restore" && method === "POST") {
-    for (const row of body?.items ?? []) {
-      const ingredient = lookup(row.name);
-      if (!ingredient) continue;
-      const item = addItem(ingredient, null, row.source || "manual", !!row.expiry_estimated);
-      item.expires_on = row.expires_on ?? null;
-    }
-
-    // Undo takes the rescue back off the counter too.
-    state.waste = state.waste.slice(0, Math.max(0, state.waste.length - (body?.items?.length ?? 0)));
-
-    return { ...fridgeState(), message: "Put back." };
   }
 
   if (route === "/ingredients") {
