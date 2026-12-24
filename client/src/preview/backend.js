@@ -2,6 +2,7 @@ import fixture from "./fixture.json";
 import capturedScan from "./scan-1-kitchen-counter.json";
 import { iso, daysBetween } from "./dates";
 import { HORIZON_DAYS, tierFor, urgencyFor, labelFor } from "./freshness";
+import { byId, lookup } from "./catalogue";
 
 /**
  * The API, reimplemented in the browser, for the deployed preview.
@@ -49,23 +50,6 @@ const HOUSEHOLDS = [
   { name: "Hall 3, Room 210", rescued: 6 },
   { name: "Shanto (first week)", rescued: 2 },
 ];
-
-const bySlug = new Map(fixture.ingredients.map((i) => [i.slug, i]));
-const byId = new Map(fixture.ingredients.map((i) => [i.id, i]));
-const byName = new Map(fixture.ingredients.map((i) => [i.name.toLowerCase(), i]));
-
-/** The alias table's job, in the small: find an ingredient however it is spelt. */
-function lookup(name) {
-  const cleaned = String(name || "").trim().toLowerCase();
-  if (!cleaned) return null;
-
-  return (
-    byName.get(cleaned) ||
-    bySlug.get(cleaned.replace(/[\s_]+/g, "-")) ||
-    fixture.ingredients.find((i) => i.name.toLowerCase() === cleaned.replace(/s$/, "")) ||
-    null
-  );
-}
 
 // ── state ────────────────────────────────────────────────────────────────
 let state = null;
