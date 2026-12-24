@@ -17,61 +17,7 @@
 @import './landing/hero.css';
 @import './landing/hero-stage.css';
 @import './landing/marquee.css';
-
-/* -- sections ---------------------------------------------------------- */
-.landing-section {
-  padding: 80px 0;
-}
-
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  margin: 0 0 16px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
-.eyebrow > span {
-  width: 22px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--gold);
-}
-
-.eyebrow.light {
-  color: var(--gold);
-}
-
-.landing h2 {
-  margin: 0;
-  font-size: clamp(28px, 4vw, 42px);
-  font-weight: 800;
-  line-height: 1.1;
-}
-
-.section-head {
-  display: grid;
-  gap: 24px;
-  align-items: end;
-}
-
-@media (min-width: 900px) {
-  .section-head {
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: 48px;
-  }
-}
-
-.section-lede {
-  margin: 18px 0 0;
-  font-size: 15px;
-  line-height: 1.72;
-  color: var(--dim);
-}
+@import './landing/sections.css';
 
 /* -- stat band --------------------------------------------------------- */
 .stat-band {
