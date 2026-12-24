@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { api, isNativeApp, recipeImage } from "../api";
 import { calculateIngredientsHealth } from "../freshness";
+import { BOX_COLOURS } from "./scan/boxColours";
 
 /**
  * Fridge photo scan — the front door of the whole app.
@@ -27,10 +28,6 @@ const SAMPLE_MODULES = import.meta.glob("../assets/demo-photos/*.{jpg,jpeg,png,w
 const SAMPLES = Object.entries(SAMPLE_MODULES)
   .map(([path, url]) => ({ url, name: path.split("/").pop() }))
   .sort((a, b) => a.name.localeCompare(b.name));
-
-// Chosen to stay legible as a label background on a light page — the
-// pastels that worked on near-black wash out completely here.
-const BOX_COLOURS = ["#d92d20", "#b45309", "#2563eb", "#0f766e", "#15803d", "#6d28d9"];
 
 // Can we show a live viewfinder inside the page?
 //
