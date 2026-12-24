@@ -12,45 +12,7 @@
 */
 
 @import './landing/base.css';
-
-/* -- header ------------------------------------------------------------ */
-.landing-header {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 22px 0;
-}
-
-.landing-nav {
-  display: none;
-  gap: 28px;
-  margin-left: auto;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--dim);
-}
-
-.landing-nav a {
-  transition: color 0.18s var(--ease);
-}
-
-.landing-nav a:hover {
-  color: var(--accent);
-}
-
-.landing-header > div:last-child {
-  margin-left: auto;
-}
-
-@media (min-width: 900px) {
-  .landing-nav {
-    display: flex;
-  }
-
-  .landing-header > div:last-child {
-    margin-left: 0;
-  }
-}
+@import './landing/header.css';
 
 /* -- shared pills ------------------------------------------------------ */
 .pill-solid,
