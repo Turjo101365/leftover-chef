@@ -1,5 +1,6 @@
 import fixture from "./fixture.json";
 import capturedScan from "./scan-1-kitchen-counter.json";
+import { iso, daysBetween } from "./dates";
 
 /**
  * The API, reimplemented in the browser, for the deployed preview.
@@ -77,14 +78,6 @@ function today() {
   d.setHours(0, 0, 0, 0);
   d.setDate(d.getDate() + state.dayOffset);
   return d;
-}
-
-function iso(date) {
-  return date.toISOString().slice(0, 10);
-}
-
-function daysBetween(from, to) {
-  return Math.round((new Date(to).setHours(0, 0, 0, 0) - from.getTime()) / 86400000);
 }
 
 function stock() {
