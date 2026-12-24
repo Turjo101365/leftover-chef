@@ -1,0 +1,50 @@
+/* -- shared pills ------------------------------------------------------ */
+.pill-solid,
+.pill-hero,
+.pill-ghost,
+.pill-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: transform 0.18s var(--ease), background 0.18s var(--ease),
+    color 0.18s var(--ease), border-color 0.18s var(--ease);
+}
+
+.pill-solid {
+  padding: 10px 18px;
+  font-size: 14px;
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.pill-hero {
+  padding: 15px 28px;
+  font-size: 15px;
+  color: var(--on-accent);
+  background: var(--text);
+  box-shadow: var(--shadow-md);
+}
+
+.pill-ghost,
+.pill-outline {
+  padding: 14px 24px;
+  font-size: 15px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.pill-solid:hover,
+.pill-hero:hover {
+  transform: translateY(-2px);
+}
+
+.pill-ghost:hover,
+.pill-outline:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
