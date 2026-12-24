@@ -75,6 +75,8 @@ class IngredientParser
         $working = preg_replace('/\([^)]*\)/', ' ', $working) ?? $working;
         $working = explode(',', $working)[0];
 
+        // "2½" means two and a half, so the fraction needs a space in front: "2 1/2", not "21/2"
+        $working = preg_replace('/(?<=\d)(?=['.implode('', array_keys(self::VULGAR_FRACTIONS)).'])/u', ' ', $working) ?? $working;
         $working = strtr($working, self::VULGAR_FRACTIONS);
         $working = str_replace(['–', '—'], '-', $working);
 
@@ -122,8 +124,9 @@ class IngredientParser
     {
         $text = trim($text);
 
-        // "1 1/2", "1/2", "2.5", "2-3" (take the lower bound), "2"
-        $pattern = '/^(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?)\s*/';
+        // "1 1/2", "1/2", "2.5", "2", and ranges of any two of them (take the lower bound)
+        $number = '(?:\d+\s+\d+\/[1-9]\d*|\d+\/[1-9]\d*|\d+(?:\.\d+)?)';
+        $pattern = '/^('.$number.'(?:\s*-\s*'.$number.')?)\s*/';
 
         if (!preg_match($pattern, $text, $matches)) {
             return [null, $text];
