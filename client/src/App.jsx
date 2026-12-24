@@ -21,6 +21,7 @@ import ScanPanel from "./components/ScanPanel";
 import Shelf from "./components/Shelf";
 import VoiceAsk from "./components/VoiceAsk";
 import WastePanel from "./components/WastePanel";
+import { PageHeading } from "./components/PageHeading";
 
 /**
  * FridgeMama — the workspace.
@@ -568,18 +569,6 @@ function Card({ title, label, meta, children }) {
       )}
       {children}
     </section>
-  );
-}
-
-function PageHeading({ eyebrow, title, lede }) {
-  return (
-    <div className="page-heading">
-      <p className="eyebrow">
-        <span /> {eyebrow}
-      </p>
-      <h1>{title}</h1>
-      <p>{lede}</p>
-    </div>
   );
 }
 
