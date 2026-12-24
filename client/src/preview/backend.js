@@ -2,7 +2,7 @@ import fixture from "./fixture.json";
 import capturedScan from "./scan-1-kitchen-counter.json";
 import { addDays, iso, daysBetween } from "./dates";
 import { HORIZON_DAYS, tierFor, urgencyFor, labelFor } from "./freshness";
-import { byId, lookup } from "./catalogue";
+import { byId, lookup, normaliseBangla } from "./catalogue";
 
 /**
  * The API, reimplemented in the browser, for the deployed preview.
@@ -773,12 +773,15 @@ export async function previewRequest(path, { method = "GET", body } = {}) {
   }
 
   if (route === "/ingredients") {
-    const search = (params.get("search") || "").toLowerCase();
+    const search = normaliseBangla(params.get("search")).toLowerCase();
     const limit = Number(params.get("limit") || 8);
 
     return {
       data: fixture.ingredients
-        .filter((i) => !search || i.name.toLowerCase().includes(search))
+        .filter(
+          (i) =>
+            i.name.toLowerCase().includes(search) || normaliseBangla(i.name_bn).includes(search)
+        )
         .slice(0, limit)
         .map((i) => ({ id: i.id, name: i.name, name_bn: i.name_bn, aisle: i.aisle })),
     };
