@@ -78,14 +78,18 @@ class CookedController extends Controller
         $restored = $this->consumption->restore($session, $validated['items']);
 
         // The rescues those items earned are withdrawn too. A counter that
-        // only ever goes up is not a measurement.
-        $session->wasteEvents()
-            ->rescued()
-            ->whereIn('ingredient_name', collect($validated['items'])->pluck('name'))
-            ->latest('id')
-            ->take($restored)
-            ->get()
-            ->each->delete();
+        // only ever goes up is not a measurement. Items that earned nothing
+        // are left out, or undo would delete a rescue from an earlier dish.
+        $names = collect($validated['items'])->pluck('name');
+
+        $this->freshness->statuses($session)
+            ->filter(fn (array $row) => $names->contains($row['name']) && $this->freshness->isRescue($row))
+            ->each(fn (array $row) => $session->wasteEvents()
+                ->rescued()
+                ->where('ingredient_name', $row['name'])
+                ->latest('id')
+                ->first()
+                ?->delete());
 
         return response()->json([
             'message' => $restored === 1 ? '1 ingredient put back.' : "{$restored} ingredients put back.",

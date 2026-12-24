@@ -189,6 +189,19 @@ class FreshnessService
     }
 
     /** @return array<string, mixed> */
+    /**
+     * Does using this up now count as saving it?
+     *
+     * Only between the last week and the use-by date. Food past its date may
+     * still get cooked, but it was not used "before it went off".
+     *
+     * @param  array<string, mixed>|null  $status  a row from statuses()
+     */
+    public function isRescue(?array $status): bool
+    {
+        return $status !== null && $status['days_left'] >= 0 && $status['urgency'] > 0;
+    }
+
     private function describe(PantryItem $item, FridgeSession $session): array
     {
         $daysLeft = (int) $session->today()->diffInDays($item->expires_on, false);

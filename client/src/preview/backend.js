@@ -1,7 +1,7 @@
 import fixture from "./fixture.json";
 import capturedScan from "./scan-1-kitchen-counter.json";
 import { addDays, iso, daysBetween } from "./dates";
-import { HORIZON_DAYS, tierFor, urgencyFor, labelFor } from "./freshness";
+import { HORIZON_DAYS, isRescue, tierFor, urgencyFor, labelFor } from "./freshness";
 import { byId, lookup, normaliseBangla } from "./catalogue";
 
 /**
@@ -736,7 +736,7 @@ export async function previewRequest(path, { method = "GET", body } = {}) {
     });
     const rescued = used
       .map((row) => row.freshness)
-      .filter((status) => status && status.urgency > 0)
+      .filter(isRescue)
       .sort((a, b) => b.urgency - a.urgency);
 
     state.items = state.items.filter((i) => !used.some((row) => row.pantry_item_id === i.id));
@@ -760,6 +760,7 @@ export async function previewRequest(path, { method = "GET", body } = {}) {
       restored++;
 
       // Undo takes back the rescue this item earned, and nothing else.
+      if (!isRescue(freshnessOf(item))) continue;
       const event = state.waste.findLastIndex(
         (w) => w.kind === "rescued" && w.name === ingredient.name
       );

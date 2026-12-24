@@ -76,6 +76,18 @@ test("undo takes back only the rescues of that dish", async () => {
   );
 });
 
+test("food past its date is not counted as saved", async () => {
+  const overdue = state.items.filter((item) => item.freshness?.days_left < 0);
+  assert.deepEqual(names(overdue), ["Spinach"]);
+
+  const { recipe } = state.suggestions.find((row) => row.rescues.some((r) => r.name === "Spinach"));
+  const cooked = await api.post(`/recipes/${recipe.id}/cooked`);
+
+  assert.ok(names(cooked.removed).includes("Spinach"));
+  assert.ok(!names(cooked.rescued).includes("Spinach"));
+  assert.ok(!cooked.message.includes("Spinach"));
+});
+
 test("a scan does not change the date of something already on the shelf", async () => {
   const milk = state.items.find((item) => item.name === "Milk");
   const scanned = await api.post("/fridge/scan/confirm", { items: [{ name: "Milk", confidence: 0.8 }, { name: "Carrot" }] });
