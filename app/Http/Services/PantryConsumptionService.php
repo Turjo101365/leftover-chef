@@ -119,7 +119,7 @@ class PantryConsumptionService
         // read the urgency off.
         $rescued = $items
             ->map(fn (PantryItem $item) => $statuses->get($item->ingredient_id))
-            ->filter(fn (?array $row) => $row !== null && $row['urgency'] > 0)
+            ->filter(fn (?array $row) => $this->freshness->isRescue($row))
             ->sortByDesc('urgency')
             ->values();
 

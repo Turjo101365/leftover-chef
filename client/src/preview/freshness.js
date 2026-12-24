@@ -15,6 +15,11 @@ export function urgencyFor(daysLeft) {
   return Number((1 - daysLeft / HORIZON_DAYS).toFixed(4));
 }
 
+/** Food past its date may still get cooked, but it was not saved "before it went off". */
+export function isRescue(status) {
+  return !!status && status.days_left >= 0 && status.urgency > 0;
+}
+
 export function labelFor(daysLeft) {
   if (daysLeft < -1) return `${Math.abs(daysLeft)} days over`;
   if (daysLeft === -1) return "1 day over";

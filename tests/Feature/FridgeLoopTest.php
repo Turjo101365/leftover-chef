@@ -218,6 +218,44 @@ class FridgeLoopTest extends TestCase
         $this->assertFalse($left->contains('Green Chilli'));
     }
 
+    /** Cook a recipe that needs onion, garlic and tomato, with these days left. */
+    private function cookWith(array $days): \Illuminate\Testing\TestResponse
+    {
+        $this->seed(\Database\Seeders\RecipeSeeder::class);
+        $this->stock($days);
+
+        $recipe = \App\Models\Recipe::where('title', 'Shakshuka')->firstOrFail();
+
+        return $this->fridge()->postJson("/api/recipes/{$recipe->id}/cooked")->assertOk();
+    }
+
+    public function test_food_past_its_date_is_not_counted_as_saved(): void
+    {
+        $response = $this->cookWith(['Onion' => 20, 'Garlic' => 0, 'Tomato' => -4]);
+
+        $this->assertContains('Tomato', $response->json('removed.*.name'));
+        $this->assertSame(['Garlic'], $response->json('rescued.*.name'), 'the last day still counts');
+        $this->assertSame(1, $response->json('waste.rescued'));
+        $this->assertStringNotContainsString('Tomato', $response->json('message'));
+    }
+
+    public function test_undo_keeps_the_rescues_of_earlier_dishes(): void
+    {
+        // An onion saved last week; the one cooked today is still fresh and earns nothing.
+        $session = $this->fridgeFor();
+        $session->wasteEvents()->create([
+            'ingredient_name' => 'Onion', 'kind' => \App\Models\WasteEvent::RESCUED, 'days_left' => 1,
+        ]);
+
+        $cooked = $this->cookWith(['Onion' => 20, 'Garlic' => 20, 'Tomato' => 2]);
+        $this->assertSame(2, $cooked->json('waste.rescued'));
+
+        $undone = $this->fridge()->postJson('/api/fridge/restore', ['items' => $cooked->json('removed')])->assertOk();
+
+        $this->assertSame(1, $undone->json('waste.rescued'));
+        $this->assertSame('Onion', $undone->json('waste.recent.0.name'));
+    }
+
     public function test_binning_something_counts_against_the_save_rate(): void
     {
         $this->stock(['Spinach' => -1, 'Onion' => 20]);
