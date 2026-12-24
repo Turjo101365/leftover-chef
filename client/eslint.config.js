@@ -38,4 +38,9 @@ export default defineConfig([
       sourceType: 'script',
     },
   },
+  {
+    // The tests run in Node.
+    files: ['tests/**/*.js'],
+    languageOptions: { globals: globals.node },
+  },
 ])

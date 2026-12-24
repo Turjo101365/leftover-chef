@@ -1,6 +1,6 @@
 import fixture from "./fixture.json";
 import capturedScan from "./scan-1-kitchen-counter.json";
-import { iso, daysBetween } from "./dates";
+import { addDays, iso, daysBetween } from "./dates";
 import { HORIZON_DAYS, tierFor, urgencyFor, labelFor } from "./freshness";
 import { byId, lookup } from "./catalogue";
 
@@ -75,8 +75,7 @@ function stock() {
 }
 
 function addItem(ingredient, daysLeft, source, estimated) {
-  const expires =
-    daysLeft === null ? null : iso(new Date(today().getTime() + daysLeft * 86400000));
+  const expires = daysLeft === null ? null : iso(addDays(today(), daysLeft));
 
   const existing = state.items.find((i) => i.ingredient_id === ingredient.id);
   if (existing) {
