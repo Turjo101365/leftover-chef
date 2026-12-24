@@ -1,0 +1,42 @@
+/* -- marquee ----------------------------------------------------------- */
+.marquee {
+  margin: 8px calc(var(--gutter) * -1) 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--raised);
+  overflow: hidden;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: lc-marquee 34s linear infinite;
+}
+
+.marquee-run {
+  display: inline-flex;
+  align-items: center;
+  gap: 22px;
+  padding-right: 22px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+.marquee-run i {
+  color: var(--gold-ink);
+  font-style: normal;
+}
+
+@keyframes lc-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
