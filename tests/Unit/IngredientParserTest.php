@@ -80,4 +80,24 @@ class IngredientParserTest extends TestCase
         $this->assertNull($parsed['quantity']);
         $this->assertSame('salt', $parsed['name']);
     }
+
+    /** @dataProvider fractionLines */
+    public function test_it_reads_fractions(string $line, float $quantity, ?string $unit, string $name): void
+    {
+        $parsed = (new IngredientParser())->parse($line);
+
+        $this->assertSame([$quantity, $unit, $name], [$parsed['quantity'], $parsed['unit'], $parsed['name']]);
+    }
+
+    public static function fractionLines(): array
+    {
+        return [
+            'fraction joined to a number' => ['2½ cups flour', 2.5, 'cup', 'flour'],
+            'fraction after a space' => ['2 ½ cups flour', 2.5, 'cup', 'flour'],
+            'fraction alone' => ['¾ tsp turmeric', 0.75, 'tsp', 'turmeric'],
+            'range that starts with a fraction' => ['½-1 tsp chili powder', 0.5, 'tsp', 'chili powder'],
+            'range of mixed numbers' => ['1 1/2 – 2 cups rice', 1.5, 'cup', 'rice'],
+            'nothing is divided by zero' => ['1/0 onion', 1.0, null, 'onion'],
+        ];
+    }
 }
