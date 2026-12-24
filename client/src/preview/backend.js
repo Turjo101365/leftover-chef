@@ -1,6 +1,7 @@
 import fixture from "./fixture.json";
 import capturedScan from "./scan-1-kitchen-counter.json";
 import { iso, daysBetween } from "./dates";
+import { HORIZON_DAYS, tierFor, urgencyFor, labelFor } from "./freshness";
 
 /**
  * The API, reimplemented in the browser, for the deployed preview.
@@ -34,9 +35,6 @@ import { iso, daysBetween } from "./dates";
  * the same recording with an honest note attached, because the alternative is
  * pretending.
  */
-
-const HORIZON_DAYS = 7;
-const SOON_DAYS = 3;
 
 const WEIGHT_MATCH = 0.6;
 const WEIGHT_URGENCY = 0.4;
@@ -111,27 +109,6 @@ function addItem(ingredient, daysLeft, source, estimated) {
   };
   state.items.push(item);
   return item;
-}
-
-// ── freshness ────────────────────────────────────────────────────────────
-function tierFor(daysLeft) {
-  if (daysLeft <= 0) return "today";
-  if (daysLeft <= SOON_DAYS) return "soon";
-  return "fresh";
-}
-
-function urgencyFor(daysLeft) {
-  if (daysLeft <= 0) return 1;
-  if (daysLeft >= HORIZON_DAYS) return 0;
-  return Number((1 - daysLeft / HORIZON_DAYS).toFixed(4));
-}
-
-function labelFor(daysLeft) {
-  if (daysLeft < -1) return `${Math.abs(daysLeft)} days over`;
-  if (daysLeft === -1) return "1 day over";
-  if (daysLeft === 0) return "Use today";
-  if (daysLeft === 1) return "1 day left";
-  return `${daysLeft} days left`;
 }
 
 function freshnessOf(item) {
