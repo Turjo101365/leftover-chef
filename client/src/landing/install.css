@@ -1,0 +1,95 @@
+/* -- install ----------------------------------------------------------- */
+.install-panel {
+  display: grid;
+  gap: 44px;
+  align-items: center;
+  margin-top: 8px;
+  padding: clamp(28px, 5vw, 56px);
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  scroll-margin-top: 24px;
+}
+
+@media (min-width: 940px) {
+  .install-panel {
+    grid-template-columns: 1.2fr 0.8fr;
+  }
+}
+
+.install-steps {
+  /* Tailwind's reset strips list markers from every ol; this is a numbered
+     list whose numbers are the point. */
+  list-style: decimal;
+  display: grid;
+  gap: 12px;
+  margin: 26px 0;
+  padding-left: 20px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--dim);
+}
+
+.install-steps::marker {
+  color: var(--accent);
+}
+
+.install-steps b {
+  color: var(--text);
+}
+
+.install-steps code {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--raised);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.install-visual {
+  display: grid;
+  place-items: center;
+}
+
+.phone-frame {
+  position: relative;
+  width: 190px;
+  padding: 12px;
+  border-radius: 32px;
+  background: var(--text);
+  box-shadow: var(--shadow-lg);
+}
+
+.phone-notch {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 62px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  transform: translateX(-50%);
+}
+
+.phone-screen {
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  padding: 44px 18px;
+  border-radius: 22px;
+  background: var(--bg);
+  text-align: center;
+}
+
+.phone-screen b {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.phone-screen small {
+  font-size: 11px;
+  color: var(--faint);
+}
