@@ -50,10 +50,10 @@ class FridgeScanController extends Controller
     {
         $validated = $request->validate([
             'items' => 'required|array|min:1',
-            'items.*.name' => 'required|string|max:120',
+            'items.*.name' => ['required', 'string', 'max:120', 'regex:/\p{L}/u'],
             'items.*.confidence' => 'nullable|numeric|min:0|max:1',
             'items.*.detected_as' => 'nullable|string|max:120',
-        ]);
+        ], ['items.*.name.regex' => 'Write the name of an ingredient.']);
 
         $session = $this->fridge($request);
         $today = $session->today();

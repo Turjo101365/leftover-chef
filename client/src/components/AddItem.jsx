@@ -43,7 +43,7 @@ export function AddItem({ value, onChange, onAdd, busy }) {
         <input
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          placeholder="Add something by hand…"
+          placeholder="Add by hand, e.g. egg or ডিম"
           className="min-w-0 flex-1 rounded-full border border-[var(--line)] bg-[var(--bg)] px-4 py-2.5 text-sm placeholder:text-[var(--placeholder)] focus:border-[var(--accent)] focus:outline-none"
         />
         <button
@@ -65,6 +65,9 @@ export function AddItem({ value, onChange, onAdd, busy }) {
                 className="w-full rounded-lg px-3 py-1.5 text-left text-sm text-[var(--dim)] transition hover:bg-[var(--hover)] hover:text-[var(--text)]"
               >
                 {option.name}
+                {option.name_bn && (
+                  <span className="ml-1.5 text-xs text-[var(--faint)]">{option.name_bn}</span>
+                )}
               </button>
             </li>
           ))}

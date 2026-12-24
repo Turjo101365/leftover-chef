@@ -74,6 +74,18 @@ class Ingredient extends Model
      */
     public static function lookup(string $name): ?self
     {
+        // A Bangla name first: its slug is only a transliteration, which no
+        // English slug or alias would ever match.
+        if (preg_match('/\p{Bengali}/u', $name)) {
+            $bangla = self::normaliseBangla($name);
+            $match = self::whereNotNull('name_bn')->get()
+                ->first(fn (self $ingredient) => self::normaliseBangla($ingredient->name_bn) === $bangla);
+
+            if ($match) {
+                return $match;
+            }
+        }
+
         $slug = self::slugify($name);
 
         if ($slug === '') {
@@ -91,6 +103,14 @@ class Ingredient extends Model
                 ->contains($slug));
     }
 
+    /** One spelling for letters such as য় and ড়, which keyboards write in two ways. */
+    public static function normaliseBangla(string $name): string
+    {
+        $name = Str::of($name)->squish()->toString();
+
+        return \Normalizer::normalize($name, \Normalizer::FORM_C) ?: $name;
+    }
+
     /**
      * Look the ingredient up by slug or alias, creating a bare row when the
      * pantry vocabulary has not seen this name before.
@@ -99,8 +119,11 @@ class Ingredient extends Model
     {
         $clean = Str::of($name)->squish()->toString();
 
-        return self::lookup($clean) ?? self::create([
-            'slug' => self::slugify($clean),
+        return self::lookup($clean) ?? self::firstOrCreate([
+            // A script that cannot be written in Latin letters has an empty
+            // slug, and two of those would collide.
+            'slug' => self::slugify($clean) ?: 'item-' . substr(md5($clean), 0, 12),
+        ], [
             'name' => Str::title($clean),
             'aisle' => 'other',
         ]);

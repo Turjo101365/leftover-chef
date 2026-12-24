@@ -62,9 +62,9 @@ class FridgeController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:120',
+            'name' => ['required', 'string', 'max:120', 'regex:/\p{L}/u'],
             'expires_on' => 'sometimes|nullable|date',
-        ]);
+        ], ['name.regex' => 'Write the name of an ingredient.']);
 
         $session = $this->fridge($request);
         $ingredient = Ingredient::resolve($validated['name']);

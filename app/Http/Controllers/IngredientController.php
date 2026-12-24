@@ -16,7 +16,17 @@ class IngredientController extends Controller
 
         if ($request->filled('search')) {
             $term = trim((string) $request->string('search'));
-            $query->where('name', 'like', '%' . $term . '%');
+
+            if (preg_match('/\p{Bengali}/u', $term)) {
+                // Compared here rather than in SQL: the same Bangla letter can
+                // be stored in two ways, and LIKE sees them as different.
+                $bangla = Ingredient::normaliseBangla($term);
+                $query->whereIn('id', Ingredient::whereNotNull('name_bn')->get(['id', 'name_bn'])
+                    ->filter(fn (Ingredient $row) => str_contains(Ingredient::normaliseBangla($row->name_bn), $bangla))
+                    ->pluck('id'));
+            } else {
+                $query->where('name', 'like', '%' . $term . '%');
+            }
         }
 
         if ($request->boolean('staples')) {
