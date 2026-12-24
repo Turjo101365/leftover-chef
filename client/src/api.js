@@ -191,6 +191,8 @@ export const api = {
 
 export const recipeImage = (path) => {
   if (!path) return null;
+  // A dish composed in the browser brings its own picture.
+  if (path.startsWith("data:")) return path;
   // The preview bundles the generated artwork as static files; the server
   // streams it out of storage. Same pictures, different route.
   if (IS_PREVIEW) return `/preview-art/${path}`;

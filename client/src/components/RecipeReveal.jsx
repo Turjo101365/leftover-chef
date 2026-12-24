@@ -83,7 +83,7 @@ export default function RecipeReveal({ recipeId, fridgePhoto, onClose, onCooked,
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[70] grid place-items-center bg-black/70 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       onClick={(event) => event.target === event.currentTarget && onClose()}
