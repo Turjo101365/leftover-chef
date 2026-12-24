@@ -1,0 +1,82 @@
+/*
+  The mark's heartbeat, on the feature ring only. Slow — a resting pulse, not
+  an alarm. The app has a separate animation for things that are genuinely
+  urgent, and the two must never read the same.
+*/
+@keyframes lc-beat {
+  0%,
+  72%,
+  100% {
+    transform: scale(1);
+  }
+  78% {
+    transform: scale(1.055);
+  }
+  84% {
+    transform: scale(1);
+  }
+  90% {
+    transform: scale(1.03);
+  }
+}
+
+.lc-beat {
+  animation: lc-beat 3.4s ease-in-out infinite;
+  transform-origin: center;
+}
+
+/* A shelf-life bar draining, used once in the hero to show the idea in motion
+   before anyone has read a word about it. */
+@keyframes lc-drain {
+  0% {
+    width: 100%;
+    background: var(--fresh);
+  }
+  45% {
+    width: 46%;
+    background: var(--soon);
+  }
+  80% {
+    width: 14%;
+    background: var(--today);
+  }
+  100% {
+    width: 14%;
+    background: var(--today);
+  }
+}
+
+.lc-drain {
+  animation: lc-drain 5.5s cubic-bezier(0.4, 0, 0.5, 1) infinite alternate;
+}
+
+/*
+  Everything above that moves is decoration — nothing here is the only way
+  something is communicated — so all of it can simply stop.
+*/
+@media (prefers-reduced-motion: reduce) {
+  .hero-orb,
+  .kicker-pulse,
+  .live-dot,
+  .marquee-track,
+  .ring-outer,
+  .lc-beat,
+  .lc-drain,
+  .step-tile,
+  .step-tile:hover,
+  .pill-solid,
+  .pill-solid:hover,
+  .pill-hero,
+  .pill-hero:hover {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+
+  /* The drain bar carries no information on its own, but an empty grey track
+     looks broken. Park it at the fresh end. */
+  .lc-drain {
+    width: 100%;
+    background: var(--fresh);
+  }
+}
