@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB" alt="React 19">
   <img src="https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind 4">
   <img src="https://img.shields.io/badge/PWA-installable-5A0FC8?logo=pwa&logoColor=white" alt="Installable PWA">
-  <img src="https://img.shields.io/badge/tests-54%20passing-2ea44f" alt="54 tests passing">
+  <img src="https://img.shields.io/badge/tests-60%20passing-2ea44f" alt="60 tests passing">
   <img src="https://img.shields.io/badge/preview-live%20on%20Vercel-000000?logo=vercel&logoColor=white" alt="Preview live on Vercel">
 </p>
 
@@ -164,7 +164,7 @@ sequenceDiagram
 
 | Check | Command | Result |
 |---|---|---|
-| Backend tests (12 Dec 2026) | `php artisan test` | 54 passed (233 assertions) |
+| Backend tests (24 Dec 2026) | `php artisan test` | 60 passed (239 assertions) |
 | Detection speed | sidecar on CPU | About 200 ms per photo |
 | Online preview | recorded detection on the bundled photo | 6 ingredients with boxes, 428 ms as measured |
 
@@ -210,7 +210,7 @@ Settings come from `.env`; see `.env.example`.
 | Detector | Fine-tuned model, then YOLO-World, then COCO; a down sidecar is reported by `scan/status` |
 | Human check | Every detection is confirmed or corrected before it reaches the fridge |
 | Rate limit | Scans limited to 60 per minute |
-| Tests | 54 Laravel tests: session isolation, tier thresholds, health dial, fast-forward alerts, waste counter, label mapping, ranking |
+| Tests | 60 Laravel tests: ingredient lines with fractions, session isolation, tier thresholds, health dial, fast-forward alerts, waste counter, label mapping, ranking |
 
 ## Limitations
 
